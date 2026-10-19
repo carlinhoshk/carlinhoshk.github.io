@@ -1,0 +1,54 @@
+---
+import Icon from '../components/Icon.astro';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Página não encontrada" noindex>
+	<script is:inline slot="head">
+		// Links antigos do blog em Hugo (/cblog/...) que não têm redirecionamento próprio.
+		if (location.pathname.startsWith('/cblog/')) location.replace('/blog/');
+	</script>
+	<section class="container nf">
+		<p class="code gradient-text">404</p>
+		<h1>Essa página não existe (ou mudou de lugar)</h1>
+		<p class="sub">O blog antigo foi migrado para cá. Talvez o que você procura esteja em um destes lugares:</p>
+		<div class="actions">
+			<a href="/" class="btn btn-primary"><Icon name="arrow-left" /> Início</a>
+			<a href="/blog/" class="btn">Blog</a>
+			<button type="button" class="btn" data-search-open><Icon name="search" /> Buscar</button>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.nf {
+		text-align: center;
+		padding-block: clamp(72px, 14vw, 160px);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.code {
+		font-family: var(--font-display), sans-serif;
+		font-size: clamp(5rem, 18vw, 9rem);
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.05em;
+	}
+	h1 {
+		font-size: clamp(1.5rem, 4vw, 2.2rem);
+		margin-top: 16px;
+	}
+	.sub {
+		color: var(--muted);
+		margin-top: 14px;
+		max-width: 46ch;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 10px;
+		margin-top: 32px;
+	}
+</style>

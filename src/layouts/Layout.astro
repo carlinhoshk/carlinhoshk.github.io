@@ -1,0 +1,73 @@
+---
+import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE } from '../consts';
+
+type Props = HeadProps;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+	<head>
+		<BaseHead {...Astro.props} />
+		{
+			// O índice de busca só existe depois do build (pagefind --site dist).
+			import.meta.env.PROD && (
+				<>
+					<link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
+					<script is:inline type="module" src="/pagefind/pagefind-component-ui.js" />
+				</>
+			)
+		}
+		<slot name="head" />
+	</head>
+	<body>
+		<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+		<Header />
+		<main id="conteudo">
+			<slot />
+		</main>
+		<Footer />
+		{import.meta.env.PROD && <pagefind-modal reset-on-close />}
+
+		<script>
+			// Busca: botões [data-search-open] e Ctrl/Cmd+K abrem o modal do Pagefind.
+			type SearchModal = HTMLElement & { open(): void };
+			const openSearch = () => {
+				const modal = document.querySelector<SearchModal>('pagefind-modal');
+				if (modal && customElements.get('pagefind-modal')) modal.open();
+				else location.href = '/blog/';
+			};
+			document.addEventListener('click', (e) => {
+				if ((e.target as HTMLElement).closest('[data-search-open]')) openSearch();
+			});
+			document.addEventListener('keydown', (e) => {
+				if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+					e.preventDefault();
+					openSearch();
+				}
+			});
+		</script>
+
+		<script>
+			// Revela elementos [data-reveal] quando entram na tela.
+			const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+			if (!('IntersectionObserver' in window)) {
+				items.forEach((el) => el.classList.add('is-visible'));
+			} else {
+				const io = new IntersectionObserver(
+					(entries) => {
+						for (const entry of entries) {
+							if (!entry.isIntersecting) continue;
+							entry.target.classList.add('is-visible');
+							io.unobserve(entry.target);
+						}
+					},
+					{ rootMargin: '0px 0px -8% 0px' },
+				);
+				items.forEach((el) => io.observe(el));
+			}
+		</script>
+	</body>
+</html>

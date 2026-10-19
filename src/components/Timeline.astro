@@ -1,0 +1,128 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+	title: string;
+	icon: IconName;
+	items: {
+		title: string;
+		org: string;
+		period: string;
+		text: string;
+		links?: { label: string; href: string }[];
+	}[];
+}
+
+const { title, icon, items } = Astro.props;
+---
+
+<div class="col">
+	<h3 class="col-title" data-reveal>
+		<span class="badge"><Icon name={icon} size={18} /></span>
+		{title}
+	</h3>
+	<ol class="timeline">
+		{
+			items.map((item, i) => (
+				<li data-reveal style={`--delay:${i * 70}ms`}>
+					<span class="period">{item.period}</span>
+					<h4>{item.title}</h4>
+					<p class="org">{item.org}</p>
+					<p class="text">{item.text}</p>
+					{item.links && (
+						<p class="links">
+							{item.links.map((l) => (
+								<a href={l.href} class="link-arrow">
+									{l.label}
+									<Icon name="arrow-up-right" size={14} />
+								</a>
+							))}
+						</p>
+					)}
+				</li>
+			))
+		}
+	</ol>
+</div>
+
+<style>
+	.col-title {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		font-size: 1.2rem;
+		margin-bottom: 24px;
+	}
+	.badge {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 10px;
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+	.timeline {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 0 26px;
+		position: relative;
+	}
+	.timeline::before {
+		content: '';
+		position: absolute;
+		left: 6px;
+		top: 8px;
+		bottom: 8px;
+		width: 2px;
+		border-radius: 2px;
+		background: linear-gradient(var(--g1), var(--g2), var(--g3));
+		opacity: 0.45;
+	}
+	li {
+		position: relative;
+		padding-bottom: 28px;
+	}
+	li:last-child {
+		padding-bottom: 0;
+	}
+	li::before {
+		content: '';
+		position: absolute;
+		left: -26px;
+		top: 6px;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: var(--bg);
+		border: 3px solid var(--accent);
+		box-shadow: 0 0 0 4px var(--bg);
+	}
+	.period {
+		font-family: var(--font-mono), monospace;
+		font-size: 0.78rem;
+		color: var(--accent);
+	}
+	h4 {
+		font-size: 1.05rem;
+		margin-top: 4px;
+	}
+	.org {
+		color: var(--muted);
+		font-size: 0.88rem;
+		margin-top: 2px;
+	}
+	.text {
+		color: var(--text-soft);
+		font-size: 0.93rem;
+		margin-top: 8px;
+		line-height: 1.6;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px;
+		margin-top: 8px;
+		font-size: 0.88rem;
+	}
+</style>

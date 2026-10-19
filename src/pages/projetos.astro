@@ -1,0 +1,176 @@
+---
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SOCIAL } from '../consts';
+import Layout from '../layouts/Layout.astro';
+import { languages, repos } from '../lib/repos';
+
+const langs = languages(repos);
+---
+
+<Layout title="Projetos" description="Todos os repositórios públicos de Carlos Oliveira no GitHub.">
+	<PageHeader
+		eyebrow="projetos"
+		title="Repositórios"
+		subtitle={`${repos.length} repositórios públicos no GitHub, dos mais recentes aos mais antigos. A lista é atualizada sozinha a cada build do site.`}
+	/>
+
+	<div class="container content">
+		<div class="filters" data-reveal>
+			<label class="search">
+				<Icon name="search" size={16} />
+				<span class="sr-only">Filtrar por nome ou descrição</span>
+				<input type="search" placeholder="Filtrar por nome ou descrição…" data-filter-text autocomplete="off" />
+			</label>
+			<div class="langs" role="group" aria-label="Filtrar por linguagem">
+				<button type="button" class="chip" data-filter-lang="" aria-pressed="true">
+					Todas <span class="count">{repos.length}</span>
+				</button>
+				{
+					langs.map((l) => (
+						<button type="button" class="chip" data-filter-lang={l.name} aria-pressed="false">
+							{l.name} <span class="count">{l.count}</span>
+						</button>
+					))
+				}
+			</div>
+		</div>
+
+		<p class="status" aria-live="polite" data-status></p>
+
+		<ul class="grid" data-repos>
+			{
+				repos.map((repo) => (
+					<li data-name={`${repo.name} ${repo.description ?? ''} ${repo.topics.join(' ')}`.toLowerCase()} data-lang={repo.language ?? ''}>
+						<ProjectCard repo={repo} />
+					</li>
+				))
+			}
+		</ul>
+
+		<p class="empty" data-empty hidden>Nenhum repositório encontrado com esse filtro.</p>
+
+		<p class="more">
+			<a href={SOCIAL.github} class="link-arrow">Ver perfil no GitHub <Icon name="arrow-up-right" size={16} /></a>
+		</p>
+	</div>
+</Layout>
+
+<style>
+	.content {
+		padding-bottom: 96px;
+	}
+	.filters {
+		display: grid;
+		gap: 16px;
+		margin-bottom: 20px;
+	}
+	.search {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		max-width: 420px;
+		height: 46px;
+		padding-inline: 16px;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: var(--surface);
+		color: var(--muted);
+		transition:
+			border-color 0.2s,
+			box-shadow 0.2s;
+	}
+	.search:focus-within {
+		border-color: var(--accent);
+		box-shadow: 0 0 0 4px var(--accent-soft);
+	}
+	.search input {
+		flex: 1;
+		min-width: 0;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: var(--text);
+		font: inherit;
+		font-size: 0.95rem;
+	}
+	.langs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.status {
+		color: var(--muted);
+		font-size: 0.85rem;
+		margin-bottom: 20px;
+		min-height: 1.4em;
+	}
+	.grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 18px;
+	}
+	.grid li[hidden] {
+		display: none;
+	}
+	.empty {
+		color: var(--muted);
+		text-align: center;
+		padding: 48px 0;
+	}
+	.more {
+		margin-top: 40px;
+		text-align: center;
+	}
+	@media (max-width: 960px) {
+		.grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+	@media (max-width: 600px) {
+		.grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
+
+<script>
+	const input = document.querySelector<HTMLInputElement>('[data-filter-text]')!;
+	const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter-lang]')];
+	const items = [...document.querySelectorAll<HTMLLIElement>('[data-repos] > li')];
+	const status = document.querySelector<HTMLElement>('[data-status]')!;
+	const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+	let lang = '';
+
+	// Os cards abaixo da dobra não devem esperar a animação para aparecer depois de filtrar.
+	const showAll = () => items.forEach((li) => li.querySelector('[data-reveal]')?.classList.add('is-visible'));
+
+	const apply = () => {
+		const q = input.value.trim().toLowerCase();
+		let shown = 0;
+		for (const li of items) {
+			const ok = (!lang || li.dataset.lang === lang) && (!q || li.dataset.name!.includes(q));
+			li.hidden = !ok;
+			if (ok) shown++;
+		}
+		empty.hidden = shown > 0;
+		status.textContent = q || lang ? `${shown} de ${items.length} repositórios` : '';
+	};
+
+	input.addEventListener('input', () => {
+		showAll();
+		apply();
+	});
+	buttons.forEach((btn) =>
+		btn.addEventListener('click', () => {
+			lang = btn.dataset.filterLang ?? '';
+			buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+			showAll();
+			apply();
+		}),
+	);
+</script>

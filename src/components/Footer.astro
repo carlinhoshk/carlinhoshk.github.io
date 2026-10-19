@@ -1,0 +1,60 @@
+---
+import { AUTHOR, SOCIAL } from '../consts';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+	<div class="container inner">
+		<p>
+			© {year} {AUTHOR.name} · Feito com <a href="https://astro.build">Astro</a>, hospedado no GitHub Pages.
+		</p>
+		<div class="links">
+			<a href={SOCIAL.github} aria-label="GitHub" title="GitHub"><Icon name="github" /></a>
+			<a href={SOCIAL.linkedin} aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" /></a>
+			<a href={`mailto:${AUTHOR.email}`} aria-label="E-mail" title="E-mail"><Icon name="mail" /></a>
+			<a href="/rss.xml" aria-label="RSS do blog" title="RSS"><Icon name="rss" /></a>
+		</div>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		border-top: 1px solid var(--border);
+		padding-block: 28px;
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+	.inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+	}
+	p a {
+		color: var(--text-soft);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		text-decoration-color: var(--border-strong);
+	}
+	.links {
+		display: flex;
+		gap: 4px;
+	}
+	.links a {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 999px;
+		transition:
+			color 0.2s,
+			background-color 0.2s;
+	}
+	.links a:hover {
+		color: var(--text);
+		background: var(--accent-soft);
+	}
+</style>

@@ -1,0 +1,123 @@
+---
+import { formatDate, type Post, readingTime, tagSlug } from '../lib/blog';
+
+interface Props {
+	posts: Post[];
+}
+
+const { posts } = Astro.props;
+
+// Agrupa por ano, mantendo a ordem (mais novo primeiro).
+const byYear = new Map<number, Post[]>();
+for (const post of posts) {
+	const year = post.data.date.getUTCFullYear();
+	byYear.set(year, [...(byYear.get(year) ?? []), post]);
+}
+---
+
+{
+	[...byYear].map(([year, list]) => (
+		<section class="year">
+			<h2 class="year-label" data-reveal>
+				{year}
+			</h2>
+			<ul class="list">
+				{list.map((post, i) => (
+					<li class="item" data-reveal style={`--delay:${i * 50}ms`}>
+						<time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+						<div class="body">
+							<h3>
+								<a href={`/blog/${post.id}/`}>{post.data.title}</a>
+							</h3>
+							<p class="desc">{post.data.description}</p>
+							<p class="meta">
+								<span>{readingTime(post.body)} min de leitura</span>
+								{post.data.tags.map((t) => (
+									<a href={`/blog/tags/${tagSlug(t)}/`} class="tag">
+										#{t.toLowerCase()}
+									</a>
+								))}
+							</p>
+						</div>
+					</li>
+				))}
+			</ul>
+		</section>
+	))
+}
+
+<style>
+	.year + .year {
+		margin-top: 40px;
+	}
+	.year-label {
+		font-family: var(--font-mono), monospace;
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--muted);
+		letter-spacing: 0;
+		padding-bottom: 10px;
+		border-bottom: 1px solid var(--border);
+	}
+	.list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.item {
+		display: grid;
+		grid-template-columns: 120px 1fr;
+		gap: 8px 24px;
+		padding-block: 22px;
+		border-bottom: 1px solid var(--border);
+	}
+	time {
+		font-family: var(--font-mono), monospace;
+		font-size: 0.82rem;
+		color: var(--muted);
+		padding-top: 4px;
+	}
+	h3 {
+		font-size: 1.25rem;
+		font-weight: 600;
+	}
+	h3 a {
+		background-image: var(--grad);
+		background-size: 0% 2px;
+		background-position: 0 100%;
+		background-repeat: no-repeat;
+		transition:
+			background-size 0.4s var(--ease),
+			color 0.2s;
+	}
+	h3 a:hover {
+		background-size: 100% 2px;
+	}
+	.desc {
+		color: var(--muted);
+		margin-top: 6px;
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 12px;
+		margin-top: 10px;
+		font-size: 0.82rem;
+		color: var(--muted);
+	}
+	.tag {
+		color: var(--accent);
+	}
+	.tag:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	@media (max-width: 600px) {
+		.item {
+			grid-template-columns: 1fr;
+		}
+		time {
+			padding-top: 0;
+		}
+	}
+</style>

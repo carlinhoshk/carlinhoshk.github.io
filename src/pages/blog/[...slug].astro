@@ -1,0 +1,328 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Icon from '../../components/Icon.astro';
+import Layout from '../../layouts/Layout.astro';
+import { formatDate, getPosts, type Post, readingTime, tagSlug } from '../../lib/blog';
+
+export const getStaticPaths = (async () => {
+	const posts = await getPosts();
+	return posts.map((post, i) => ({
+		params: { slug: post.id },
+		props: { post, newer: posts[i - 1], older: posts[i + 1] },
+	}));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	post: Post;
+	newer?: Post;
+	older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { title, description, date, updated, tags, cover } = post.data;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<Layout title={title} description={description} image={cover} type="article" publishedTime={date}>
+	<article class="container post-grid" data-pagefind-body>
+		<header class="post-header">
+			<a href="/blog/" class="back" data-pagefind-ignore><Icon name="arrow-left" size={16} /> Blog</a>
+			<p class="tags" data-pagefind-ignore>
+				{tags.map((t) => <a href={`/blog/tags/${tagSlug(t)}/`}>#{t.toLowerCase()}</a>)}
+			</p>
+			<h1>{title}</h1>
+			<p class="desc">{description}</p>
+			<div class="meta" data-pagefind-ignore>
+				<span><Icon name="calendar" size={15} /><time datetime={date.toISOString()}>{formatDate(date)}</time></span>
+				<span><Icon name="clock" size={15} />{readingTime(post.body)} min de leitura</span>
+				{updated && <span>Atualizado em {formatDate(updated)}</span>}
+			</div>
+		</header>
+
+		{
+			toc.length > 1 && (
+				<aside class="toc" data-pagefind-ignore>
+					<details open data-toc>
+						<summary>
+							<Icon name="list" size={16} /> Neste post
+						</summary>
+						<ol>
+							{toc.map((h) => (
+								<li class={`d${h.depth}`}>
+									<a href={`#${h.slug}`}>{h.text}</a>
+								</li>
+							))}
+						</ol>
+					</details>
+				</aside>
+			)
+		}
+
+		<div class="prose">
+			<Content />
+		</div>
+
+		<nav class="post-nav" aria-label="Outros posts" data-pagefind-ignore>
+			{
+				older ? (
+					<a href={`/blog/${older.id}/`} class="card card-glow">
+						<span class="dir">
+							<Icon name="arrow-left" size={15} /> Post anterior
+						</span>
+						<span class="t">{older.data.title}</span>
+					</a>
+				) : (
+					<span />
+				)
+			}
+			{
+				newer && (
+					<a href={`/blog/${newer.id}/`} class="card card-glow next">
+						<span class="dir">
+							Próximo post <Icon name="arrow-right" size={15} />
+						</span>
+						<span class="t">{newer.data.title}</span>
+					</a>
+				)
+			}
+		</nav>
+	</article>
+</Layout>
+
+<style>
+	.post-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 720px) 220px;
+		grid-template-areas:
+			'header .'
+			'content toc'
+			'nav .';
+		justify-content: center;
+		column-gap: 64px;
+		padding-top: clamp(32px, 6vw, 64px);
+		padding-bottom: 96px;
+	}
+	.post-header {
+		grid-area: header;
+		padding-bottom: 32px;
+		margin-bottom: 36px;
+		border-bottom: 1px solid var(--border);
+	}
+	.back {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--muted);
+		font-size: 0.9rem;
+		font-weight: 500;
+		transition: color 0.2s;
+	}
+	.back:hover {
+		color: var(--accent);
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 12px;
+		margin-top: 28px;
+		font-family: var(--font-mono), monospace;
+		font-size: 0.82rem;
+	}
+	.tags a {
+		color: var(--accent);
+	}
+	.tags a:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	h1 {
+		font-size: clamp(2rem, 5vw, 3rem);
+		letter-spacing: -0.03em;
+		margin-top: 12px;
+	}
+	.desc {
+		color: var(--muted);
+		font-size: 1.15rem;
+		margin-top: 16px;
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 20px;
+		margin-top: 20px;
+		color: var(--muted);
+		font-size: 0.88rem;
+	}
+	.meta span {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.prose {
+		grid-area: content;
+		min-width: 0;
+	}
+
+	/* Sumário */
+	.toc {
+		grid-area: toc;
+		align-self: start;
+		position: sticky;
+		top: calc(var(--header-h) + 24px);
+		max-height: calc(100vh - var(--header-h) - 48px);
+		overflow-y: auto;
+		font-size: 0.86rem;
+	}
+	.toc summary {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-weight: 600;
+		color: var(--text);
+		list-style: none;
+		margin-bottom: 12px;
+	}
+	.toc summary::-webkit-details-marker {
+		display: none;
+	}
+	.toc ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-left: 1px solid var(--border);
+	}
+	.toc li a {
+		display: block;
+		padding: 5px 0 5px 14px;
+		margin-left: -1px;
+		border-left: 2px solid transparent;
+		color: var(--muted);
+		line-height: 1.4;
+		transition:
+			color 0.2s,
+			border-color 0.2s;
+	}
+	.toc li.d3 a {
+		padding-left: 28px;
+		font-size: 0.82rem;
+	}
+	.toc li a:hover {
+		color: var(--text);
+	}
+	.toc li a[aria-current='true'] {
+		color: var(--accent);
+		border-left-color: var(--accent);
+	}
+
+	/* Navegação entre posts */
+	.post-nav {
+		grid-area: nav;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 16px;
+		margin-top: 64px;
+		padding-top: 32px;
+		border-top: 1px solid var(--border);
+	}
+	.post-nav a {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 18px 20px;
+	}
+	.post-nav .next {
+		text-align: right;
+		align-items: flex-end;
+		grid-column: 2;
+	}
+	.dir {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.t {
+		font-family: var(--font-display), sans-serif;
+		font-weight: 600;
+	}
+
+	@media (max-width: 1080px) {
+		.post-grid {
+			grid-template-columns: minmax(0, 720px);
+			grid-template-areas: 'header' 'toc' 'content' 'nav';
+		}
+		.toc {
+			position: static;
+			max-height: none;
+			margin-bottom: 32px;
+			padding: 14px 18px;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			background: var(--surface);
+		}
+		.toc summary {
+			cursor: pointer;
+			margin-bottom: 0;
+		}
+		.toc details[open] summary {
+			margin-bottom: 12px;
+		}
+	}
+	@media (max-width: 600px) {
+		.post-nav {
+			grid-template-columns: 1fr;
+		}
+		.post-nav .next {
+			grid-column: 1;
+		}
+	}
+</style>
+
+<script>
+	// Sumário: fechado no celular, item ativo destacado durante a leitura.
+	const details = document.querySelector<HTMLDetailsElement>('[data-toc]');
+	if (details) {
+		if (matchMedia('(max-width: 1080px)').matches) details.open = false;
+
+		const links = new Map(
+			[...details.querySelectorAll<HTMLAnchorElement>('a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]),
+		);
+		const headings = [...links.keys()]
+			.map((id) => document.getElementById(id))
+			.filter((el): el is HTMLElement => el !== null);
+
+		const setActive = () => {
+			const offset = 120;
+			let current = headings[0];
+			for (const h of headings) if (h.getBoundingClientRect().top - offset <= 0) current = h;
+			links.forEach((a, id) => a.setAttribute('aria-current', String(id === current?.id)));
+		};
+		setActive();
+		window.addEventListener('scroll', setActive, { passive: true });
+		details.addEventListener('click', (e) => {
+			if ((e.target as HTMLElement).closest('a') && matchMedia('(max-width: 1080px)').matches) details.open = false;
+		});
+	}
+
+	// Botão de copiar nos blocos de código.
+	document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'copy-code';
+		btn.textContent = 'copiar';
+		btn.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
+				btn.textContent = 'copiado!';
+				setTimeout(() => (btn.textContent = 'copiar'), 1600);
+			} catch {}
+		});
+		const wrap = document.createElement('div');
+		wrap.className = 'code-wrap';
+		pre.replaceWith(wrap);
+		wrap.append(pre, btn);
+	});
+</script>

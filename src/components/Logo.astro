@@ -1,0 +1,32 @@
+---
+// Mesmo desenho do public/favicon.svg.
+interface Props {
+	size?: number;
+}
+const { size = 30 } = Astro.props;
+const id = `logo-g-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" class="logo">
+	<defs>
+		<linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#6366f1"></stop>
+			<stop offset=".55" stop-color="#a855f7"></stop>
+			<stop offset="1" stop-color="#06b6d4"></stop>
+		</linearGradient>
+	</defs>
+	<rect width="64" height="64" rx="16" fill={`url(#${id})`}></rect>
+	<path d="M19 21l12 11-12 11" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"
+	></path>
+	<path d="M35 44h11" stroke="#fff" stroke-width="6" stroke-linecap="round"></path>
+</svg>
+
+<style>
+	.logo {
+		flex: none;
+		transition: transform 0.4s var(--ease);
+	}
+	:global(a:hover) > .logo {
+		transform: rotate(-8deg) scale(1.05);
+	}
+</style>

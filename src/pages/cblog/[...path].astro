@@ -1,0 +1,44 @@
+---
+// Redireciona as URLs do blog antigo (carlinhoshk.github.io/cblog/, em Hugo)
+// para as novas. O que não estiver listado aqui cai no 404, que manda para /blog/.
+import type { GetStaticPaths } from 'astro';
+import { getPosts, tagSlug } from '../../lib/blog';
+
+export const getStaticPaths = (async () => {
+	const LEGACY_POSTS = [
+		'buffer-overflow',
+		'criando-blog-com-hugo',
+		'habilitando-novamente-o-suspend-menu',
+		'instalando-tmux-e-aprendendo-basico',
+		'pensamento-da-semana',
+	];
+	const legacy = (await getPosts()).filter((p) => LEGACY_POSTS.includes(p.id));
+	// O Hugo usava a tag em minúsculas, com acento: /cblog/tags/automação/
+	const tags = new Set(legacy.flatMap((p) => p.data.tags));
+	return [
+		{ params: { path: undefined }, props: { to: '/blog/' } },
+		{ params: { path: 'about' }, props: { to: '/#sobre' } },
+		{ params: { path: 'posts' }, props: { to: '/blog/' } },
+		{ params: { path: 'tags' }, props: { to: '/blog/tags/' } },
+		...legacy.map((p) => ({ params: { path: `posts/${p.id}` }, props: { to: `/blog/${p.id}/` } })),
+		...[...tags].map((t) => ({ params: { path: `tags/${t.toLowerCase()}` }, props: { to: `/blog/tags/${tagSlug(t)}/` } })),
+	];
+}) satisfies GetStaticPaths;
+
+const { to } = Astro.props;
+const target = new URL(to, Astro.site);
+---
+
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8" />
+		<title>Redirecionando…</title>
+		<meta name="robots" content="noindex" />
+		<link rel="canonical" href={target} />
+		<meta http-equiv="refresh" content={`0; url=${to}`} />
+	</head>
+	<body>
+		<p>Este conteúdo mudou de endereço: <a href={to}>{target.href}</a></p>
+	</body>
+</html>

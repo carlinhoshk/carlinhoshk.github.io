@@ -1,0 +1,55 @@
+---
+interface Props {
+	eyebrow: string;
+	title: string;
+	subtitle?: string;
+	/** Largura do conteúdo abaixo, para alinhar as bordas (ex.: 880 nas listas do blog). */
+	width?: number;
+}
+
+const { eyebrow, title, subtitle, width } = Astro.props;
+---
+
+<header class="page-header">
+	<div class="glow" aria-hidden="true"></div>
+	<div class="container" style={width ? `max-width:${width}px` : undefined}>
+		<p class="eyebrow" data-reveal>{eyebrow}</p>
+		<h1 data-reveal style="--delay:60ms">{title}</h1>
+		{
+			subtitle && (
+				<p class="sub" data-reveal style="--delay:120ms">
+					{subtitle}
+				</p>
+			)
+		}
+		<slot />
+	</div>
+</header>
+
+<style>
+	.page-header {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		padding-block: clamp(48px, 8vw, 88px) clamp(28px, 4vw, 40px);
+	}
+	.glow {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		mask-image: linear-gradient(#000 55%, transparent);
+		background:
+			radial-gradient(36rem 18rem at 90% 0%, color-mix(in srgb, var(--g2) 16%, transparent), transparent 70%),
+			radial-gradient(30rem 16rem at 0% 100%, color-mix(in srgb, var(--g3) 10%, transparent), transparent 70%);
+	}
+	h1 {
+		font-size: clamp(2.2rem, 5.5vw, 3.4rem);
+		letter-spacing: -0.03em;
+	}
+	.sub {
+		color: var(--muted);
+		margin-top: 14px;
+		max-width: 60ch;
+		font-size: 1.05rem;
+	}
+</style>

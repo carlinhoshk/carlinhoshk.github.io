@@ -1,0 +1,63 @@
+---
+import { formatDate, type Post, readingTime } from '../lib/blog';
+import Icon from './Icon.astro';
+
+interface Props {
+	post: Post;
+	delay?: number;
+}
+
+const { post, delay = 0 } = Astro.props;
+const { title, description, date, tags } = post.data;
+---
+
+<article class="card card-glow post" data-reveal style={`--delay:${delay}ms`}>
+	<div class="meta">
+		<span><Icon name="calendar" size={14} /><time datetime={date.toISOString()}>{formatDate(date)}</time></span>
+		<span><Icon name="clock" size={14} />{readingTime(post.body)} min</span>
+	</div>
+	<h3><a href={`/blog/${post.id}/`}>{title}</a></h3>
+	<p class="desc">{description}</p>
+	<div class="tags">
+		{tags.slice(0, 3).map((t) => <span class="chip">#{t.toLowerCase()}</span>)}
+	</div>
+</article>
+
+<style>
+	.post {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 22px;
+		height: 100%;
+	}
+	h3 {
+		font-size: 1.2rem;
+		font-weight: 600;
+	}
+	h3 a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+	.post:hover h3 {
+		color: var(--accent);
+	}
+	.desc {
+		color: var(--muted);
+		font-size: 0.93rem;
+		line-height: 1.6;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-top: auto;
+		padding-top: 4px;
+	}
+	.chip {
+		font-size: 0.76rem;
+		padding: 2px 9px;
+	}
+</style>

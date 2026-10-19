@@ -1,0 +1,45 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Icon from '../../../components/Icon.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import PostList from '../../../components/PostList.astro';
+import Layout from '../../../layouts/Layout.astro';
+import { getPosts, getTags, type Post, type Tag, tagSlug } from '../../../lib/blog';
+
+export const getStaticPaths = (async () => {
+	const posts = await getPosts();
+	return getTags(posts).map((tag) => ({
+		params: { tag: tag.slug },
+		props: { tag, posts: posts.filter((p) => p.data.tags.some((t) => tagSlug(t) === tag.slug)) },
+	}));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	tag: Tag;
+	posts: Post[];
+}
+
+const { tag, posts } = Astro.props;
+const plural = posts.length === 1 ? 'post' : 'posts';
+---
+
+<Layout title={`#${tag.name}`} description={`Posts sobre ${tag.name}.`}>
+	<PageHeader width={880} eyebrow="blog / tag" title={`#${tag.name}`} subtitle={`${posts.length} ${plural} com essa tag.`}>
+		<p class="back" data-reveal style="--delay:180ms">
+			<a href="/blog/tags/" class="link-arrow"><Icon name="tag" size={16} /> Todas as tags</a>
+		</p>
+	</PageHeader>
+	<div class="container content">
+		<PostList posts={posts} />
+	</div>
+</Layout>
+
+<style>
+	.back {
+		margin-top: 20px;
+	}
+	.content {
+		max-width: 880px;
+		padding-bottom: 96px;
+	}
+</style>

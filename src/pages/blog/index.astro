@@ -1,0 +1,55 @@
+---
+import Icon from '../../components/Icon.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PostList from '../../components/PostList.astro';
+import Layout from '../../layouts/Layout.astro';
+import { getPosts, getTags } from '../../lib/blog';
+
+const posts = await getPosts();
+const tags = getTags(posts);
+---
+
+<Layout title="Blog" description="Notas técnicas e reflexões sobre C, Linux, ferramentas de terminal e desenvolvimento.">
+	<PageHeader width={880}
+		eyebrow="blog"
+		title="Notas e reflexões"
+		subtitle="Estudos sobre sistemas e programação, tutoriais e anotações mais cruas, no formato que considero mais honesto: texto simples, links e contexto."
+	>
+		<div class="toolbar" data-reveal style="--delay:180ms">
+			<button type="button" class="btn" data-search-open><Icon name="search" /> Buscar nos posts <kbd>Ctrl K</kbd></button>
+			<a href="/rss.xml" class="btn"><Icon name="rss" /> RSS</a>
+		</div>
+	</PageHeader>
+
+	<div class="container content">
+		<nav class="tags" aria-label="Tags" data-reveal>
+			{
+				tags.map((t) => (
+					<a href={`/blog/tags/${t.slug}/`} class="chip">
+						#{t.name} <span class="count">{t.count}</span>
+					</a>
+				))
+			}
+		</nav>
+		<PostList posts={posts} />
+	</div>
+</Layout>
+
+<style>
+	.toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 24px;
+	}
+	.content {
+		max-width: 880px;
+		padding-bottom: 96px;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 40px;
+	}
+</style>
